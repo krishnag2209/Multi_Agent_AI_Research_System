@@ -1,0 +1,24 @@
+# Multi-agent research system | Python 3.12 recommended
+# Install with python -m pip install -r requirements.txt
+
+# ReAct agents (create_agent), LCEL runnables and multi-agent workflows
+langchain>=1.0,<2
+langchain-core>=1.0,<2
+langgraph>=1.0,<2
+
+# ChatGroq and ChatGoogleGenerativeAI (Gemini)
+langchain-groq>=1.0,<2
+langchain-google-genai>=4.0,<5
+
+# TavilySearch and direct TavilyClient access
+langchain-tavily>=0.2.13,<1
+tavily-python>=0.7,<1
+
+# Fetch pages and parse HTML with BeautifulSoup
+requests>=2.32,<3
+beautifulsoup4>=4.13,<5
+lxml>=5.3,<7
+
+# Load API keys from .env and define structured agent outputs
+python-dotenv>=1.0,<2
+pydantic>=2.7,<3
