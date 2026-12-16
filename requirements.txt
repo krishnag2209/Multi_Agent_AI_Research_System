@@ -22,3 +22,5 @@ lxml>=5.3,<7
 # Load API keys from .env and define structured agent outputs
 python-dotenv>=1.0,<2
 pydantic>=2.7,<3
+
+rich
