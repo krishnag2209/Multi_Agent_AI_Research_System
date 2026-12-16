@@ -5,10 +5,74 @@ from langchain_groq import ChatGroq
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from langchain_core.output_parsers import strOutputParser
-from tools import web_search, scrape_website, scrape_url
+from tools import web_search, scrape_website
 from dotenv import load_dotenv
 
 load_dotenv()
 
+#model setup
+llm = ChatGoogleGenerativeAI(
+    model="gemini-4-hydrogen",
+    temperature=0,
+   # max_output_tokens=1024,
+)
 
+# 1st agent
+def build_search_agent():
+    create_agent(
+        model = llm,
+        tools = [web_search]
+    )
 
+# 2nd agent 
+def build_reader_agent():
+    create_agent(
+        model = llm,
+        tools = [scrape_website]
+    )
+
+# ChatPromptTemplate WRiter Chain
+write_prompt = ChatPromptTemplate.from_messages([
+    ("System", "You are an expert research writer. Write clear, structure and insightful report"),
+    ("human", """ Write a detailed research report on the topic below.
+    
+    Topic: {topic}
+    Research Gathered
+    {research}
+    
+    Structure the report as:
+    - Introduction
+    - Key Findings (minimum 3 well-explained points)
+    - Conclusion
+    - Sources (list all URLs found in the research)
+    
+    Be detailed, factual and professional. """)
+])
+
+#Critic Chain
+critic_prompt = ChatPromptTemplate.from_messages([
+    ("System", "You are a sharp and construction research critic. Be honest and specific."),
+    ("human", """ Review the research report below and evaluate it strictly.
+
+    Report:
+    {report}
+
+    Respond in this exact format:
+
+    Score : X/10 
+
+    Strengths :
+    - ...
+    - ...
+
+    Areas To improve:
+    - ...
+    - ...
+
+    One line erdict:
+    ...
+    
+    """)
+])
+
+critic_chain = critic_prompt | llm | strOutputParser()
