@@ -5,7 +5,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 import os
 
 from langchain_core.output_parsers import StrOutputParser
-from main import tavily_web_search, scrape_website
+from tools import tavily_web_search, scrape_website
 from dotenv import load_dotenv
 
 load_dotenv()
