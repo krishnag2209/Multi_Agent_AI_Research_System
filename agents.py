@@ -11,9 +11,9 @@ from dotenv import load_dotenv
 load_dotenv()
 llm = ChatGroq(
     api_key=os.getenv("GROQ_API_KEY_1"),
-    model="openai/gpt-oss-20b",
+    model="qwen/qwen3.8-27b",
     temperature=0,
-    max_tokens=1024,
+    max_tokens=300,
     reasoning_effort="low",
     timeout=60,
     max_retries=0
@@ -25,7 +25,7 @@ llm2 = ChatGroq(
    api_key = os.getenv("GROQ_API_KEY_2"),
    model="openai/gpt-oss-20b",
     temperature=0,
-    max_tokens=2048,
+    max_tokens=400,
     reasoning_effort="low",
     timeout=60,
     max_retries=0
