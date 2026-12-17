@@ -1,39 +1,55 @@
 from langchain.agents import create_agent
 from langchain_core.prompts import ChatPromptTemplate
-
 from langchain_groq import ChatGroq
 from langchain_google_genai import ChatGoogleGenerativeAI
+import os
 
-from langchain_core.output_parsers import strOutputParser
-from tools import web_search, scrape_website
+from langchain_core.output_parsers import StrOutputParser
+from main import tavily_web_search, scrape_website
 from dotenv import load_dotenv
 
 load_dotenv()
-
-#model setup
-llm = ChatGoogleGenerativeAI(
-    model="gemini-4-hydrogen",
+llm = ChatGroq(
+    api_key=os.getenv("GROQ_API_KEY_1"),
+    model="openai/gpt-oss-20b",
     temperature=0,
-   # max_output_tokens=1024,
+    max_tokens=1024,
+    reasoning_effort="low",
+    timeout=60,
+    max_retries=0
+    # temperature=0,
+    # max_tokens=1024,  # Note: LangChain uses 'max_tokens', not 'max_output_tokens'
 )
 
+llm2 = ChatGroq(
+   api_key = os.getenv("GROQ_API_KEY_2"),
+   model="openai/gpt-oss-20b",
+    temperature=0,
+    max_tokens=2048,
+    reasoning_effort="low",
+    timeout=60,
+    max_retries=0
+)
 # 1st agent
+
 def build_search_agent():
-    create_agent(
-        model = llm,
-        tools = [web_search]
+   agent1 = create_agent(
+        model = llm2,
+        tools = [tavily_web_search]
     )
+   return agent1
 
 # 2nd agent 
 def build_reader_agent():
-    create_agent(
-        model = llm,
+   agent2 = create_agent(
+        model = llm2,
         tools = [scrape_website]
     )
+   return agent2
 
 # ChatPromptTemplate WRiter Chain
 write_prompt = ChatPromptTemplate.from_messages([
-    ("System", "You are an expert research writer. Write clear, structure and insightful report"),
+    ("system", "You are an expert research writer. Write clear, structure and insightful report"),
     ("human", """ Write a detailed research report on the topic below.
     
     Topic: {topic}
@@ -42,16 +58,18 @@ write_prompt = ChatPromptTemplate.from_messages([
     
     Structure the report as:
     - Introduction
-    - Key Findings (minimum 3 well-explained points)
+    - Key Findings (with 2-3 well-explained points)
     - Conclusion
     - Sources (list all URLs found in the research)
     
     Be detailed, factual and professional. """)
 ])
 
+write_chain = write_prompt | llm | StrOutputParser()
+
 #Critic Chain
 critic_prompt = ChatPromptTemplate.from_messages([
-    ("System", "You are a sharp and construction research critic. Be honest and specific."),
+    ("system", "You are a sharp and construction research critic. Be honest and specific."),
     ("human", """ Review the research report below and evaluate it strictly.
 
     Report:
@@ -75,4 +93,4 @@ critic_prompt = ChatPromptTemplate.from_messages([
     """)
 ])
 
-critic_chain = critic_prompt | llm | strOutputParser()
+critic_chain = critic_prompt | llm | StrOutputParser()

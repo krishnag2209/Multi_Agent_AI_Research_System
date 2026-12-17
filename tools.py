@@ -13,7 +13,7 @@ tavily_client = TavilyClient(api_key=os.getenv("TAVILT_API_KEY"))
 
 # web search tool using Tavily API
 @tool
-def web_search(query: str) -> str:
+def tavily_web_search(query: str) -> str:
     """
     Search the web for recent and reliable 
     information on a topic. Return the title and URL
@@ -88,5 +88,3 @@ def scrape_website(url: str) -> str:
     except requests.exceptions.RequestException as e:
         return f"Error scraping website: {str(e)}"
 
-
-print(scrape_website.invoke("https://sports.ndtv.com/cricket/news"))
